@@ -31,6 +31,9 @@ const props = defineProps<{
         title: string;
         price?: number | null;
         status: boolean;
+        is_spicy?: boolean;
+        is_vegetarian?: boolean;
+        is_vegan?: boolean;
         description?: string | null;
         image_url?: string | null;
         menu?: { id: number; title: string } | null;
@@ -60,6 +63,16 @@ const details = computed(() => [
     { label: t('Menu'), value: props.item.menu?.title ?? '—' },
     { label: t('Title'), value: props.item.title },
     { label: t('Price'), value: formatMoney(props.item.price) },
+    {
+        label: t('Badges'),
+        value: [
+            props.item.is_spicy ? t('Spicy') : null,
+            props.item.is_vegetarian ? t('Vegetarian') : null,
+            props.item.is_vegan ? t('Vegan') : null,
+        ]
+            .filter(Boolean)
+            .join(', ') || '—',
+    },
     { label: t('Total Sold'), value: props.item.total_sold ?? 0 },
     {
         label: t('Total Revenue'),

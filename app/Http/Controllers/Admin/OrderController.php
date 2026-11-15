@@ -399,7 +399,9 @@ class OrderController extends Controller
             return back()->with('error', __('Only pending orders can be rejected.'));
         }
 
+        $previous = (int) $order->status;
         $order->update(['status' => OrderStatuses::REJECTED]);
+        app(\App\Services\RewardService::class)->handleStatusChange($order, $previous, OrderStatuses::REJECTED);
         $order->load(['customer', 'order_items.menu_item', 'order_items.size', 'order_items.orderAttachments.attachment']);
 
         try {
@@ -425,10 +427,15 @@ class OrderController extends Controller
             'deliveryman_id' => ['nullable', 'exists:users,id'],
         ]);
 
+        $previous = (int) $order->status;
+        $newStatus = (int) $validated['status'];
+
         $order->update([
-            'status' => (int) $validated['status'],
+            'status' => $newStatus,
             'deliveryman_id' => $validated['deliveryman_id'] ?? $order->deliveryman_id,
         ]);
+
+        app(\App\Services\RewardService::class)->handleStatusChange($order, $previous, $newStatus);
 
         return back()->with('success', __('Order updated.'));
     }

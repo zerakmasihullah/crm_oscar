@@ -15,6 +15,10 @@ class MenuItem extends Model
         'image',
         'price',
         'status',
+        'is_basket_recommendation',
+        'is_spicy',
+        'is_vegetarian',
+        'is_vegan',
         'menu_id',
     ];
 
@@ -23,6 +27,10 @@ class MenuItem extends Model
         return [
             'price' => 'decimal:2',
             'status' => 'boolean',
+            'is_basket_recommendation' => 'boolean',
+            'is_spicy' => 'boolean',
+            'is_vegetarian' => 'boolean',
+            'is_vegan' => 'boolean',
         ];
     }
 

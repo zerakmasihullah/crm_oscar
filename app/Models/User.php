@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Concerns\HasStatusChangeLogs;
-use Database\Factories\UserFactory;
 use App\Concerns\Trashable;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,6 +62,7 @@ use Spatie\Permission\Traits\HasRoles;
     'latitude',
     'is_staff',
     'fcm_token',
+    'reward_coins',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
@@ -89,7 +90,13 @@ class User extends Authenticatable implements PasskeyUser
             'two_factor_confirmed_at' => 'datetime',
             'session_version' => 'integer',
             'role' => 'integer',
+            'reward_coins' => 'integer',
         ];
+    }
+
+    public function rewardTransactions(): HasMany
+    {
+        return $this->hasMany(RewardTransaction::class);
     }
 
     public function conversations(): MorphMany

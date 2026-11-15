@@ -3,6 +3,8 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Order;
+use App\Services\RewardService;
+use App\Support\OrderStatuses;
 use Carbon\Carbon;
 
 class AutoCompleteOrders extends Command
@@ -36,9 +38,12 @@ class AutoCompleteOrders extends Command
             })
             ->get();
 
-        // Log the number of orders found
+        $rewards = app(RewardService::class);
+
         foreach ($orders as $order) {
-            $order->update(['status' => 5]); // Mark as completed
+            $previous = (int) $order->status;
+            $order->update(['status' => OrderStatuses::COMPLETED]);
+            $rewards->handleStatusChange($order, $previous, OrderStatuses::COMPLETED);
         }
     }
 }

@@ -13,6 +13,10 @@ const props = defineProps<{
     defaults?: {
         menu_id?: string | number | null;
         status?: boolean;
+        is_basket_recommendation?: boolean;
+        is_spicy?: boolean;
+        is_vegetarian?: boolean;
+        is_vegan?: boolean;
     };
 }>();
 
@@ -26,43 +30,49 @@ const form = useForm<MenuItemFormState>({
     image: null,
     remove_image: false,
     status: props.defaults?.status ?? true,
+    is_basket_recommendation: props.defaults?.is_basket_recommendation ?? false,
+    is_spicy: props.defaults?.is_spicy ?? false,
+    is_vegetarian: props.defaults?.is_vegetarian ?? false,
+    is_vegan: props.defaults?.is_vegan ?? false,
     sizes: [],
     toppings: [],
 });
 
 function submit(): void {
-    form
-        .transform((data) => ({
-            menu_id: data.menu_id,
-            title: data.title,
-            price: data.price === '' || data.price === null ? null : data.price,
-            description: data.description,
-            image: data.image,
-            status: data.status ? 1 : 0,
-            remove_image: data.remove_image ? 1 : 0,
-            sizes: data.sizes.map((size) => ({
-                ...(size.id ? { id: size.id } : {}),
-                size: size.size,
-                price: size.price,
+    form.transform((data) => ({
+        menu_id: data.menu_id,
+        title: data.title,
+        price: data.price === '' || data.price === null ? null : data.price,
+        description: data.description,
+        image: data.image,
+        status: data.status ? 1 : 0,
+        is_basket_recommendation: data.is_basket_recommendation ? 1 : 0,
+        is_spicy: data.is_spicy ? 1 : 0,
+        is_vegetarian: data.is_vegetarian ? 1 : 0,
+        is_vegan: data.is_vegan ? 1 : 0,
+        remove_image: data.remove_image ? 1 : 0,
+        sizes: data.sizes.map((size) => ({
+            ...(size.id ? { id: size.id } : {}),
+            size: size.size,
+            price: size.price,
+        })),
+        toppings: data.toppings.map((topping) => ({
+            ...(topping.id ? { id: topping.id } : {}),
+            name: topping.name,
+            required: topping.required ?? 0,
+            is_optional: topping.is_optional ? 1 : 0,
+            attachments: topping.attachments.map((attachment) => ({
+                ...(attachment.id ? { id: attachment.id } : {}),
+                name: attachment.name,
+                price: attachment.price,
             })),
-            toppings: data.toppings.map((topping) => ({
-                ...(topping.id ? { id: topping.id } : {}),
-                name: topping.name,
-                required: topping.required ?? 0,
-                is_optional: topping.is_optional ? 1 : 0,
-                attachments: topping.attachments.map((attachment) => ({
-                    ...(attachment.id ? { id: attachment.id } : {}),
-                    name: attachment.name,
-                    price: attachment.price,
-                })),
-            })),
-        }))
-        .post('/menu-items', {
-            forceFormData: true,
-            onFinish: () => {
-                form.transform((data) => data);
-            },
-        });
+        })),
+    })).post('/menu-items', {
+        forceFormData: true,
+        onFinish: () => {
+            form.transform((data) => data);
+        },
+    });
 }
 
 defineOptions({

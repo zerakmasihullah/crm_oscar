@@ -53,11 +53,11 @@ class FcmNotificationHelper
         $messages = [
             'placed' => [
                 'title' => 'Order Placed',
-                'body' => 'Your order has been placed successfully! We will notify you when it\'s ready.',
+                'body' => 'Order #'.$orderId.' placed successfully. We\'ll notify you when it\'s ready.',
             ],
             'accepted' => [
                 'title' => 'Order Accepted',
-                'body' => 'Your order has been accepted and is being prepared!',
+                'body' => 'Order #'.$orderId.' has been accepted and is being prepared!',
             ],
             'confirmed' => [
                 'title' => 'Order Confirmed',

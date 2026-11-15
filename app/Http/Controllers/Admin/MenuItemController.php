@@ -78,6 +78,10 @@ class MenuItemController extends Controller
             'defaults' => [
                 'menu_id' => $request->query('menu_id'),
                 'status' => true,
+                'is_basket_recommendation' => false,
+                'is_spicy' => false,
+                'is_vegetarian' => false,
+                'is_vegan' => false,
             ],
         ]);
     }
@@ -101,6 +105,10 @@ class MenuItemController extends Controller
                 'description' => $validated['description'] ?? null,
                 'image' => $path,
                 'status' => $validated['status'] ?? true,
+                'is_basket_recommendation' => $validated['is_basket_recommendation'] ?? false,
+                'is_spicy' => $validated['is_spicy'] ?? false,
+                'is_vegetarian' => $validated['is_vegetarian'] ?? false,
+                'is_vegan' => $validated['is_vegan'] ?? false,
             ]);
 
             $this->syncSizes($menuItem, $validated['sizes'] ?? []);
@@ -182,6 +190,10 @@ class MenuItemController extends Controller
                 'description' => $validated['description'] ?? null,
                 'image' => $path,
                 'status' => $validated['status'] ?? true,
+                'is_basket_recommendation' => $validated['is_basket_recommendation'] ?? false,
+                'is_spicy' => $validated['is_spicy'] ?? false,
+                'is_vegetarian' => $validated['is_vegetarian'] ?? false,
+                'is_vegan' => $validated['is_vegan'] ?? false,
             ]);
 
             $this->syncSizes($menuItem, $validated['sizes'] ?? []);
@@ -232,6 +244,10 @@ class MenuItemController extends Controller
             'image' => ['nullable', 'image', 'max:5120'],
             'remove_image' => ['sometimes', 'boolean'],
             'status' => ['sometimes', 'boolean'],
+            'is_basket_recommendation' => ['sometimes', 'boolean'],
+            'is_spicy' => ['sometimes', 'boolean'],
+            'is_vegetarian' => ['sometimes', 'boolean'],
+            'is_vegan' => ['sometimes', 'boolean'],
             'sizes' => ['nullable', 'array'],
             'sizes.*.id' => ['nullable', 'integer'],
             'sizes.*.size' => ['required_with:sizes', 'string', 'max:255'],
@@ -372,6 +388,10 @@ class MenuItemController extends Controller
             'title' => $item->title,
             'price' => $item->price !== null ? (float) $item->price : null,
             'status' => (bool) $item->status,
+            'is_basket_recommendation' => (bool) $item->is_basket_recommendation,
+            'is_spicy' => (bool) $item->is_spicy,
+            'is_vegetarian' => (bool) $item->is_vegetarian,
+            'is_vegan' => (bool) $item->is_vegan,
             'image' => $item->image,
             'image_url' => $this->publicImageUrl($item->image),
             'description' => $item->description,

@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\LoginVerificationCode;
 use App\Models\User;
 use App\Support\SystemControl;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -212,6 +215,238 @@ class OscarAuthController extends Controller
         ], 200);
     }
 
+    public function sendEmailLoginCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|max:255',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $email = Str::lower(trim((string) $request->input('email')));
+        $existing = User::query()->where('email', $email)->first();
+        if ($existing && ! $existing->is_active) {
+            return response()->json(['message' => 'User account is not active'], 403);
+        }
+
+        if (! $existing && ! SystemControl::registrationEnabled()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Registration is currently disabled',
+            ], 403);
+        }
+
+        $code = $this->generateLoginCode();
+        Cache::put($this->emailCodeCacheKey($email), [
+            'hash' => Hash::make($code),
+            'attempts' => 0,
+        ], now()->addMinutes(10));
+
+        $brandName = (string) config('app.name', 'Oscar');
+        $frontend = (string) env('FRONTEND_URL', config('app.url', 'https://oscarlimerick.com'));
+        $host = parse_url($frontend, PHP_URL_HOST) ?: 'oscarlimerick.com';
+        $companyLine = $brandName.' | '.$host;
+
+        try {
+            Mail::to($email)->send(new LoginVerificationCode(
+                $code,
+                $brandName,
+                $host,
+                $companyLine,
+            ));
+        } catch (\Throwable $e) {
+            Log::error('login verification email failed: '.$e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to send verification code. Please try again.',
+            ], 500);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Verification code sent',
+            'expires_in' => 600,
+            // Local only: also return code so you can test without opening inbox
+            ...(app()->environment('local') ? ['debug_code' => $code] : []),
+        ], 200);
+    }
+
+    public function verifyEmailLoginCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email|max:255',
+            'code' => 'required|string|min:4|max:12',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $email = Str::lower(trim((string) $request->input('email')));
+        $code = Str::upper(trim((string) $request->input('code')));
+        $cacheKey = $this->emailCodeCacheKey($email);
+        $payload = Cache::get($cacheKey);
+
+        if (! is_array($payload) || empty($payload['hash'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Code expired or not found. Request a new one.',
+            ], 400);
+        }
+
+        $attempts = (int) ($payload['attempts'] ?? 0);
+        if ($attempts >= 8) {
+            Cache::forget($cacheKey);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Too many attempts. Request a new code.',
+            ], 429);
+        }
+
+        if (! Hash::check($code, (string) $payload['hash'])) {
+            $payload['attempts'] = $attempts + 1;
+            Cache::put($cacheKey, $payload, now()->addMinutes(10));
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid verification code',
+            ], 401);
+        }
+
+        Cache::forget($cacheKey);
+
+        $user = User::query()->where('email', $email)->first();
+        if ($user) {
+            if (! $user->is_active) {
+                return response()->json(['message' => 'User account is not active'], 403);
+            }
+
+            if (empty($user->email_verified_at)) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return response()->json([
+                'status' => true,
+                'is_new' => false,
+                'user' => $this->presentUser($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ], 200);
+        }
+
+        if (! SystemControl::registrationEnabled()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Registration is currently disabled',
+            ], 403);
+        }
+
+        $registrationToken = Str::random(64);
+        Cache::put($this->registrationTokenCacheKey($registrationToken), [
+            'email' => $email,
+        ], now()->addMinutes(30));
+
+        return response()->json([
+            'status' => true,
+            'is_new' => true,
+            'registration_token' => $registrationToken,
+            'email' => $email,
+        ], 200);
+    }
+
+    public function completeEmailLoginAccount(Request $request)
+    {
+        if (! SystemControl::registrationEnabled()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Registration is currently disabled',
+            ], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'registration_token' => 'required|string',
+            'first_name' => 'required|string|min:1|max:120',
+            'last_name' => 'required|string|min:1|max:120',
+            'phone_number' => ['required', 'string', 'max:30', 'regex:/^[0-9]{6,15}$/'],
+            'area_code' => ['nullable', 'string', 'max:10', 'regex:/^\+[0-9]{1,4}$/'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first() ?: 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $registrationToken = (string) $request->input('registration_token');
+        $cacheKey = $this->registrationTokenCacheKey($registrationToken);
+        $payload = Cache::get($cacheKey);
+
+        if (! is_array($payload) || empty($payload['email'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Session expired. Please verify your email again.',
+            ], 400);
+        }
+
+        $email = Str::lower((string) $payload['email']);
+        if (User::query()->where('email', $email)->exists()) {
+            Cache::forget($cacheKey);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'An account with this email already exists. Please log in.',
+            ], 409);
+        }
+
+        $first = trim((string) $request->input('first_name'));
+        $last = trim((string) $request->input('last_name'));
+        $name = trim($first.' '.$last);
+        $areaCode = (string) ($request->input('area_code') ?: '');
+        $phoneDigits = preg_replace('/\D+/', '', (string) $request->input('phone_number')) ?: '';
+
+        $user = User::create([
+            'name' => $name,
+            'email' => $email,
+            'phone_number' => $phoneDigits,
+            'area_code' => $areaCode !== '' ? $areaCode : null,
+            'password' => Str::random(32),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+            'is_staff' => false,
+        ]);
+        $user->email_verified_at = now();
+        $user->save();
+
+        Cache::forget($cacheKey);
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Account completed',
+            'user' => $this->presentUser($user),
+            'token' => $token,
+            'token_type' => 'Bearer',
+        ], 201);
+    }
+
     public function forgotPassword(Request $request)
     {
         if (! SystemControl::resetPasswordEnabled()) {
@@ -341,12 +576,11 @@ class OscarAuthController extends Controller
             $email = $payload['email']
                 ?? data_get($request->input('user'), 'email');
 
-            $first = data_get($request->input('user'), 'name.firstName');
-            $last = data_get($request->input('user'), 'name.lastName');
-            $name = trim(($first ?? '').' '.($last ?? ''));
-            if ($name === '') {
-                $name = 'Apple User';
-            }
+            $first = trim((string) (data_get($request->input('user'), 'name.firstName') ?? ''));
+            $last = trim((string) (data_get($request->input('user'), 'name.lastName') ?? ''));
+            // Apple only returns name on the first authorization. Empty name
+            // becomes a placeholder and needs_profile forces the complete form.
+            $name = trim($first.' '.$last);
 
             return $this->issueSocialUser(
                 is_string($email) && $email !== '' ? $email : null,
@@ -358,7 +592,9 @@ class OscarAuthController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'Apple login failed',
+                'message' => app()->environment('local')
+                    ? 'Apple login failed: '.$e->getMessage()
+                    : 'Apple login failed',
             ], 500);
         }
     }
@@ -394,7 +630,7 @@ class OscarAuthController extends Controller
             }
 
             $user = User::create([
-                'name' => $name,
+                'name' => $name !== '' ? $name : ($appleId ? 'Apple User' : 'Google User'),
                 'email' => $email,
                 'password' => Str::random(32),
                 'role' => User::ROLE_CUSTOMER,
@@ -403,6 +639,8 @@ class OscarAuthController extends Controller
                 'google_id' => $googleId,
                 'apple_id' => $appleId,
             ]);
+            $user->email_verified_at = now();
+            $user->save();
         } else {
             $dirty = false;
             if ($googleId && empty($user->google_id)) {
@@ -411,6 +649,15 @@ class OscarAuthController extends Controller
             }
             if ($appleId && empty($user->apple_id)) {
                 $user->apple_id = $appleId;
+                $dirty = true;
+            }
+            if (empty($user->email_verified_at)) {
+                $user->email_verified_at = now();
+                $dirty = true;
+            }
+            // Upgrade placeholder names when Apple/Google finally provides a real one
+            if ($name !== '' && $this->isPlaceholderSocialName((string) $user->name) && ! $this->isPlaceholderSocialName($name)) {
+                $user->name = $name;
                 $dirty = true;
             }
             if ($dirty) {
@@ -423,14 +670,76 @@ class OscarAuthController extends Controller
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
+        $fresh = $user->fresh() ?? $user;
 
         return response()->json([
             'status' => true,
-            'user' => $this->presentUser($user),
+            'user' => $this->presentUser($fresh),
             'token' => $token,
             'access' => $token,
             'token_type' => 'Bearer',
+            'needs_profile' => $this->profileIncomplete($fresh),
         ], 200);
+    }
+
+    public function completeProfile(Request $request)
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthenticated',
+            ], 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string|min:1|max:120',
+            'last_name' => 'required|string|min:1|max:120',
+            'phone_number' => ['required', 'string', 'max:30', 'regex:/^[0-9]{6,15}$/'],
+            'area_code' => ['nullable', 'string', 'max:10', 'regex:/^\+[0-9]{1,4}$/'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first() ?: 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $first = trim((string) $request->input('first_name'));
+        $last = trim((string) $request->input('last_name'));
+        $areaCode = (string) ($request->input('area_code') ?: '');
+        $phoneDigits = preg_replace('/\D+/', '', (string) $request->input('phone_number')) ?: '';
+
+        $user->name = trim($first.' '.$last);
+        $user->phone_number = $phoneDigits;
+        $user->area_code = $areaCode !== '' ? $areaCode : null;
+        if (empty($user->email_verified_at)) {
+            $user->email_verified_at = now();
+        }
+        $user->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Profile completed',
+            'user' => $this->presentUser($user->fresh() ?? $user),
+            'needs_profile' => false,
+        ], 200);
+    }
+
+    private function isPlaceholderSocialName(string $name): bool
+    {
+        $n = Str::lower(trim($name));
+
+        return $n === '' || in_array($n, ['apple user', 'google user'], true);
+    }
+
+    private function profileIncomplete(User $user): bool
+    {
+        $phone = trim((string) ($user->phone_number ?? ''));
+
+        return $phone === '' || $this->isPlaceholderSocialName((string) $user->name);
     }
 
     private function presentUser(User $user): User
@@ -438,6 +747,27 @@ class OscarAuthController extends Controller
         $user->setAttribute('image', $this->publicImageUrl($user->image));
 
         return $user;
+    }
+
+    private function generateLoginCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $code;
+    }
+
+    private function emailCodeCacheKey(string $email): string
+    {
+        return 'email_login_code:'.sha1(Str::lower($email));
+    }
+
+    private function registrationTokenCacheKey(string $token): string
+    {
+        return 'email_login_registration:'.$token;
     }
 
     private function publicImageUrl(?string $path): ?string
@@ -489,12 +819,20 @@ class OscarAuthController extends Controller
         }
 
         $aud = (string) ($payload['aud'] ?? '');
-        $allowedAud = array_values(array_filter([
+        // Expo Go returns aud=host.exp.Exponent; production builds use the app bundle id.
+        $extra = array_filter(array_map(
+            'trim',
+            explode(',', (string) env('APPLE_ALLOWED_AUDIENCES', 'host.exp.Exponent')),
+        ));
+        $allowedAud = array_values(array_unique(array_filter([
             config('services.apple.client_id'),
             config('services.apple.bundle_id'),
-        ]));
+            ...$extra,
+        ])));
         if ($allowedAud !== [] && ! in_array($aud, $allowedAud, true)) {
-            throw new \RuntimeException('Invalid Apple token audience');
+            throw new \RuntimeException(
+                'Invalid Apple token audience "'.$aud.'". Expected one of: '.implode(', ', $allowedAud)
+            );
         }
 
         $exp = (int) ($payload['exp'] ?? 0);

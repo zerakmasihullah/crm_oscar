@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\OscarAuthController;
+use App\Http\Controllers\Api\RewardController;
 use App\Http\Controllers\ApiDataController;
 use App\Http\Controllers\Auth\FcmTokenController;
 use App\Http\Controllers\FcmTestController;
@@ -29,14 +30,25 @@ Route::middleware('throttle:20,1')->group(function () {
     Route::post('/auth/social/apple/', [OscarAuthController::class, 'apple']);
 });
 
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/auth/email-code/send', [OscarAuthController::class, 'sendEmailLoginCode']);
+    Route::post('/auth/email-code/verify', [OscarAuthController::class, 'verifyEmailLoginCode']);
+    Route::post('/auth/email-code/complete', [OscarAuthController::class, 'completeEmailLoginAccount']);
+});
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
     Route::post('/logout', [OscarAuthController::class, 'logout']);
+    Route::post('/auth/complete-profile', [OscarAuthController::class, 'completeProfile']);
     Route::get('/user-profile/{id}', [OscarAuthController::class, 'user_profile']);
     Route::post('/user-profile-edit/{id}', [OscarAuthController::class, 'edit_user']);
     Route::post('/delete-account', [ApiDataController::class, 'delete_account']);
+
+    Route::get('/rewards/wallet', [RewardController::class, 'wallet']);
+    Route::get('/rewards/history', [RewardController::class, 'history']);
+    Route::post('/rewards/preview', [RewardController::class, 'preview']);
 });
 
 Route::get('/menu-item/{id}', [ApiDataController::class, 'get_menu_item_by_id']);
@@ -46,8 +58,9 @@ Route::get('/food-menu', [ApiDataController::class, 'get_all_menu_items']);
 Route::post('/rating', [ApiDataController::class, 'rate_menu_item']);
 Route::get('/general-rating', [ApiDataController::class, 'get_general_rating']);
 Route::get('/popular-menu', [ApiDataController::class, 'get_menu_items_by_rating']);
+Route::get('/basket-recommendations', [ApiDataController::class, 'get_basket_recommendations']);
 Route::get('/search={text}', [ApiDataController::class, 'search']);
-Route::post('/place-order', [ApiDataController::class, 'place_order']);
+Route::middleware('throttle:30,1')->post('/place-order', [ApiDataController::class, 'place_order']);
 Route::get('/order-notification', [ApiDataController::class, 'getNotifications']);
 Route::post('/order-notification/read/{id}', [ApiDataController::class, 'markAsRead']);
 Route::get('/all-staffs', [ApiDataController::class, 'getActiveStaff']);
@@ -55,6 +68,7 @@ Route::post('/chat/send/', [ApiDataController::class, 'send_message']);
 Route::get('/chat/receive/{user1_id}/{user2_id}', [ApiDataController::class, 'receive_message']);
 Route::get('/fees', [ApiDataController::class, 'all_fess']);
 Route::get('/settings', [ApiDataController::class, 'get_settings']);
+Route::get('/mobile-bootstrap', [ApiDataController::class, 'get_settings']);
 Route::get('/discounts', [ApiDataController::class, 'get_active_discounts']);
 
 Route::post('/food-size', [ApiDataController::class, 'create_size']);

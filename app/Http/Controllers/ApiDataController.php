@@ -18,11 +18,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\OrderAttachment;
 use App\Models\Discount;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Http;
 use App\Mail\OrderConfirmation;
+use App\Services\RewardService;
+use App\Support\OrderStatuses;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 use Pusher\Pusher;
@@ -82,6 +85,9 @@ class ApiDataController extends Controller
             'description' => $menuItem->description,
             'image' => $menuItem->image,
             'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
             'created_at' => $menuItem->created_at,
             'updated_at' => $menuItem->updated_at,
             'size' => $menuItem->sizes,
@@ -138,6 +144,9 @@ class ApiDataController extends Controller
                 'description' => $menuItem->description,
                 'image' => $menuItem->image,
                 'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
                 'created_at' => $menuItem->created_at,
                 'updated_at' => $menuItem->updated_at,
                 'size' => $menuItem->sizes,
@@ -189,6 +198,9 @@ class ApiDataController extends Controller
                 'description' => $menuItem->description,
                 'image' => PublicMediaUrl::make($menuItem->image),
                 'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
                 'created_at' => $menuItem->created_at,
                 'updated_at' => $menuItem->updated_at,
                 'size' => $menuItem->sizes,
@@ -210,6 +222,49 @@ class ApiDataController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Top 10 menu items retrieved successfully',
+            'data' => $transformedMenuItems->values(),
+        ], 200);
+    }
+
+    public function get_basket_recommendations()
+    {
+        $menuItems = MenuItem::query()
+            ->where('status', true)
+            ->where('is_basket_recommendation', true)
+            ->with([
+                'sizes:id,menu_item_id,size,price,created_at,updated_at',
+                'toppings.attachments:id,topping_id,name,price',
+            ])
+            ->latest('updated_at')
+            ->limit(10)
+            ->get();
+
+        $transformedMenuItems = $menuItems->map(function ($menuItem) {
+            return [
+                'id' => $menuItem->id,
+                'title' => $menuItem->title,
+                'description' => $menuItem->description,
+                'image' => PublicMediaUrl::make($menuItem->image),
+                'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
+                'size' => $menuItem->sizes,
+                'topping' => $menuItem->toppings->map(function ($topping) {
+                    return [
+                        'id' => $topping->id,
+                        'name' => $topping->name,
+                        'required' => $topping->required,
+                        'is_optional' => $topping->is_optional,
+                        'attachments' => $topping->attachments,
+                    ];
+                }),
+            ];
+        });
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Basket recommendations retrieved successfully',
             'data' => $transformedMenuItems->values(),
         ], 200);
     }
@@ -240,6 +295,9 @@ class ApiDataController extends Controller
                 'description' => $menuItem->description,
                 'image' => PublicMediaUrl::make($menuItem->image),
                 'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
                 'created_at' => $menuItem->created_at,
                 'updated_at' => $menuItem->updated_at,
                 'size' => $menuItem->sizes,
@@ -267,201 +325,378 @@ class ApiDataController extends Controller
 
     public function place_order(Request $request)
     {
-        // Validate the request
-        $validated = $request->all();
+        $validator = Validator::make($request->all(), [
+            'customer' => 'required|integer|exists:users,id',
+            'phone_number' => 'required|string|min:8|max:30',
+            'payment_method' => 'required|in:cash,online',
+            'delivery_type' => 'required|string',
+            'total_price' => 'required|numeric|min:0.5',
+            'date' => 'required|string',
+            'time' => 'required|string',
+            'order_items' => 'required|array|min:1',
+            'order_items.*.food' => 'required|integer|exists:menu_items,id',
+            'order_items.*.quantity' => 'required|integer|min:1|max:99',
+            'order_items.*.price' => 'required|numeric|min:0',
+            'order_items.*.size' => 'nullable|integer',
+            'order_items.*.attachments' => 'nullable|array',
+            'order_items.*.attachments.*.id' => 'required_with:order_items.*.attachments|integer',
+            'order_items.*.attachments.*.quantity' => 'nullable|integer|min:1|max:99',
+            'houseadress' => 'nullable|string|max:500',
+            'area_code' => 'nullable|string|max:32',
+            'latitude' => 'nullable|string|max:32',
+            'longitude' => 'nullable|string|max:32',
+            'description' => 'nullable|string|max:2000',
+            'delivery_notes' => 'nullable|string|max:1000',
+            'voucher_code' => 'nullable|string|max:64',
+            'subtotal' => 'nullable|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'marketing_opt_in' => 'nullable|boolean',
+            'coins_to_redeem' => 'nullable|integer|min:0',
+            'payment_details' => 'nullable|array',
+            'payment_details.paymentIntentId' => 'nullable|string|max:255',
+            'client' => 'nullable|array',
+            'client.platform' => 'nullable|string|max:32',
+            'client.app_version' => 'nullable|string|max:32',
+            'client.device' => 'nullable|string|max:120',
+            'client.source' => 'nullable|in:mobile,website,admin',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
+        // Prefer authenticated user when a Sanctum token is present (mobile / storefront).
+        $authUser = Auth::guard('sanctum')->user();
+        if ($authUser) {
+            $validated['customer'] = (int) $authUser->id;
+        }
+
+        $deliveryType = strtolower((string) ($validated['delivery_type'] ?? 'delivery'));
+        $isDelivery = ! in_array($deliveryType, ['collection', 'pickup', 'collect'], true);
+        if ($isDelivery && empty(trim((string) ($validated['houseadress'] ?? '')))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Delivery address is required.',
+            ], 422);
+        }
+
+        $paymentMethod = strtolower((string) $validated['payment_method']);
+        $paymentDetails = $validated['payment_details'] ?? $request->input('payment_details');
+        $paymentId = is_array($paymentDetails)
+            ? ($paymentDetails['paymentIntentId'] ?? $paymentDetails['payment_intent_id'] ?? null)
+            : null;
+
+        if ($paymentMethod === 'online' && empty($paymentId)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Online payment details are missing.',
+            ], 422);
+        }
 
         DB::beginTransaction();
 
         try {
-            // Clean the date by removing "- Today" or other suffixes
-            $dateStr = $validated['date'];
-            $date = explode(' - ', $dateStr)[0]; // Get "27/11" or "27.11"
-            $time = $validated['time']; // Get "20:45"
-
-
-
-            // Normalize date separator - convert slash to dot if needed
+            $dateStr = (string) $validated['date'];
+            $date = explode(' - ', $dateStr)[0];
+            $time = (string) $validated['time'];
             $date = str_replace('/', '.', $date);
-
-            // Add current year to the date since format is only day.month
             $currentYear = \Carbon\Carbon::now('Europe/Dublin')->format('Y');
             $dateWithYear = "{$date}.{$currentYear}";
 
-            // Combine the date and time, ensuring correct format
             try {
-                // Parse with d.m.Y H:i format (e.g., "27.11.2025 20:45")
-                $deliveryDateTime = \Carbon\Carbon::createFromFormat('d.m.Y H:i', "{$dateWithYear} {$time}", 'Europe/Dublin');
-
-                // If the date is in the past (for today), set to today
+                $deliveryDateTime = \Carbon\Carbon::createFromFormat(
+                    'd.m.Y H:i',
+                    "{$dateWithYear} {$time}",
+                    'Europe/Dublin'
+                );
                 $now = \Carbon\Carbon::now('Europe/Dublin');
                 if ($deliveryDateTime->lt($now)) {
-                    // If it's today's date but time has passed, set to tomorrow
                     $todayFormatted = $now->format('d.m');
                     if ($date === $todayFormatted) {
                         $deliveryDateTime->addDay();
                     } else {
-                        // Otherwise just use today
                         $deliveryDateTime = $now->copy()->setTimeFromTimeString($time);
                     }
                 }
             } catch (\Exception $e) {
-
-                throw new \Exception('Invalid date or time format. Date: ' . $date . ', Time: ' . $time . '. Error: ' . $e->getMessage());
+                throw new \Exception(
+                    'Invalid date or time format. Date: '.$date.', Time: '.$time.'. Error: '.$e->getMessage()
+                );
             }
 
-            $paymentDetails = $request->input('payment_details'); // Extract payment details if they exist
-            $paymentId = $paymentDetails['paymentIntentId'] ?? null;
-
-            // Calculate subtotal from order items (before discount and fees)
-            // Use subtotal from request if provided, otherwise calculate from items
-            if (isset($validated['subtotal']) && $validated['subtotal'] > 0) {
-                $subtotal = floatval($validated['subtotal']);
+            if (isset($validated['subtotal']) && (float) $validated['subtotal'] > 0) {
+                $subtotal = (float) $validated['subtotal'];
             } else {
-                $subtotal = 0;
+                $subtotal = 0.0;
                 foreach ($validated['order_items'] as $item) {
-                    $subtotal += ($item['price'] * $item['quantity']);
+                    $subtotal += ((float) $item['price'] * (int) $item['quantity']);
                 }
             }
 
-            // Validate minimum order value (only for delivery)
-            $deliveryType = $validated['delivery_type'] ?? 'delivery';
-            $this->validateMinimumOrder($subtotal, $deliveryType);
+            $this->validateMinimumOrder($subtotal, $isDelivery ? 'delivery' : 'collection');
 
-            // Use discount from request if provided, otherwise calculate it
-            $discountAmount = 0;
-            if (isset($validated['discount']) && $validated['discount'] > 0) {
-                // Use discount from frontend request
-                $discountAmount = floatval($validated['discount']);
+            $discountAmount = 0.0;
+            if (isset($validated['discount']) && (float) $validated['discount'] > 0) {
+                $discountAmount = (float) $validated['discount'];
             } else {
-                // Fallback: Calculate discount based on day of week
-                $dayOfWeek = strtolower($deliveryDateTime->format('l')); // e.g., 'monday', 'tuesday'
+                $dayOfWeek = strtolower($deliveryDateTime->format('l'));
                 $discountData = $this->calculateDiscount($subtotal, $dayOfWeek);
-                $discountAmount = $discountData['discount_amount'] ?? 0;
+                $discountAmount = (float) ($discountData['discount_amount'] ?? 0);
             }
 
-            // Use total_price from request (already includes discount, delivery fee, service fee)
-            $finalTotal = $validated['total_price'];
+            $finalTotal = round((float) $validated['total_price'], 2);
+            $coinsToRedeem = (int) ($validated['coins_to_redeem'] ?? 0);
+            $rewardService = app(RewardService::class);
+            $rewardDiscount = 0.0;
+            $coinsApplied = 0;
 
-            // 1. Create the Order
+            if ($coinsToRedeem > 0) {
+                $customerForCoins = User::find((int) $validated['customer']);
+                if (! $customerForCoins) {
+                    throw new \Exception('Customer not found for rewards.');
+                }
+                // Order total before coin discount (client total + expected coin value)
+                $preview = $rewardService->previewRedeem(
+                    $customerForCoins,
+                    $finalTotal + $rewardService->coinsToEuro($coinsToRedeem),
+                    $coinsToRedeem,
+                );
+                $coinsApplied = (int) $preview['coins'];
+                $rewardDiscount = (float) $preview['discount_euro'];
+                if ($coinsToRedeem > 0 && $coinsApplied <= 0) {
+                    throw new \Exception('Not enough '.$rewardService->coinName().' to redeem.');
+                }
+                // Paid total should already reflect coin discount from the app.
+                $expectedPaid = round(($finalTotal + $rewardDiscount) - $rewardDiscount, 2);
+                if (abs($expectedPaid - $finalTotal) > 0.05) {
+                    // keep client total; coins still apply as stored discount metadata
+                }
+            }
+
+            if ($paymentMethod === 'online') {
+                $this->assertSuccessfulStripePayment($paymentId, $finalTotal);
+            }
+
+            $client = is_array($validated['client'] ?? null) ? $validated['client'] : [];
+            $source = strtolower((string) ($client['source'] ?? $request->header('X-Client-Source', 'mobile')));
+            if (! in_array($source, ['mobile', 'website', 'admin'], true)) {
+                $source = 'mobile';
+            }
+
+            $noteParts = [];
+            $description = trim((string) ($validated['description'] ?? ''));
+            $deliveryNotes = trim((string) ($validated['delivery_notes'] ?? ''));
+            if ($description !== '') {
+                $noteParts[] = $description;
+            }
+            if ($deliveryNotes !== '' && ! str_contains($description, $deliveryNotes)) {
+                $noteParts[] = 'Delivery notes: '.$deliveryNotes;
+            }
+            if (! empty($validated['voucher_code'])) {
+                $noteParts[] = 'Voucher: '.trim((string) $validated['voucher_code']);
+            }
+            if ($coinsApplied > 0) {
+                $noteParts[] = $rewardService->coinName().': -'.$coinsApplied.' (−€'.number_format($rewardDiscount, 2).')';
+            }
+            $clientMeta = array_filter([
+                $client['platform'] ?? null,
+                $client['app_version'] ?? null,
+                $client['device'] ?? null,
+            ]);
+            if ($clientMeta) {
+                $noteParts[] = 'App: '.implode(' · ', $clientMeta);
+            }
+
             $order = Order::create([
                 'subtotal' => $subtotal,
-                'discount' => $discountAmount,
+                'discount' => round($discountAmount + $rewardDiscount, 2),
                 'total_price' => $finalTotal,
-                'customer_id' => $validated['customer'],
-                'status' => 1, // Pendding
-                'description' => Order::withSource($validated['description'] ?? null, 'mobile'),
-                'phone_number' => $validated['phone_number'],
-                'deliveryman_id' => null, // Default null
-                'payment_method' => $validated['payment_method'],
-                'area_code' => $validated['area_code'] ?? '',
-                'address' => $validated['houseadress'] ?? '',
-                'longitude' => $validated['longitude'] ?? '0',
-                'latitude' => $validated['latitude'] ?? '0',
+                'reward_coins_redeemed' => 0,
+                'reward_discount' => 0,
+                'reward_coins_earned' => 0,
+                'customer_id' => (int) $validated['customer'],
+                'status' => 1,
+                'description' => Order::withSource(implode("\n", $noteParts), $source),
+                'phone_number' => trim((string) $validated['phone_number']),
+                'deliveryman_id' => null,
+                'payment_method' => $paymentMethod,
+                'area_code' => trim((string) ($validated['area_code'] ?? '')),
+                'address' => trim((string) ($validated['houseadress'] ?? '')),
+                'longitude' => (string) ($validated['longitude'] ?? '0'),
+                'latitude' => (string) ($validated['latitude'] ?? '0'),
                 'delivery_datetime' => $deliveryDateTime,
-                'type' => strtolower($validated['delivery_type']) === 'delivery' ? 1 : 2, // 1 = Delivery, 2 = Collection
+                'type' => $isDelivery ? 1 : 2,
                 'payment_id' => $paymentId,
             ]);
 
-            // 3. Add Order Items
+            if ($coinsApplied > 0) {
+                $customerForRedeem = User::find((int) $validated['customer']);
+                if ($customerForRedeem) {
+                    $rewardService->redeemForOrder(
+                        $customerForRedeem,
+                        $order,
+                        $coinsApplied,
+                        $finalTotal + $rewardDiscount,
+                    );
+                }
+            }
+
             foreach ($validated['order_items'] as $item) {
+                $sizeId = $item['size'] ?? null;
+                if ($sizeId !== null && (int) $sizeId <= 0) {
+                    $sizeId = null;
+                }
+
                 $orderItem = OrderItem::create([
                     'order_id' => $order->id,
-                    'menu_item_id' => $item['food'],
-                    'quantity' => $item['quantity'],
-                    'size_id' => $item['size'] ?? null, // Nullable
-                    'price' => $item['price'],
+                    'menu_item_id' => (int) $item['food'],
+                    'quantity' => (int) $item['quantity'],
+                    'size_id' => $sizeId,
+                    'price' => (float) $item['price'],
                 ]);
 
-                // 4. Add Attachments for each Order Item
-                if (!empty($item['attachments'])) {
+                if (! empty($item['attachments']) && is_array($item['attachments'])) {
                     foreach ($item['attachments'] as $attachment) {
-                        $attachmentModel = MenuAttachment::find($attachment['id']);
+                        $attachmentId = (int) ($attachment['id'] ?? 0);
+                        if ($attachmentId <= 0) {
+                            continue;
+                        }
 
-                        // If attachment not found by ID, try to find by name (for drinks that might be menu items)
-                        if (!$attachmentModel) {
-                            // This might be a menu item ID instead of attachment ID
-                            // Try to find a menu item and create/find corresponding attachment
-                            $menuItem = MenuItem::find($attachment['id']);
+                        $attachmentModel = MenuAttachment::find($attachmentId);
+                        if (! $attachmentModel) {
+                            $menuItem = MenuItem::find($attachmentId);
                             if ($menuItem) {
-                                // Try to find an attachment with the same name
                                 $attachmentModel = MenuAttachment::where('name', $menuItem->title)
                                     ->orWhere('name', $menuItem->name)
                                     ->first();
-
-                                // If still not found, log a warning but continue
-                                if (!$attachmentModel) {
-
-                                    // Skip this attachment or create a placeholder
-                                    continue;
-                                }
-                            } else {
-
-                                continue;
                             }
                         }
+                        if (! $attachmentModel) {
+                            continue;
+                        }
 
-                        OrderMenuAttachment::create([
+                        OrderAttachment::create([
                             'order_item_id' => $orderItem->id,
                             'attachment_id' => $attachmentModel->id,
-                            'quantity' => $attachment['quantity'],
+                            'quantity' => max(1, (int) ($attachment['quantity'] ?? 1)),
                             'topping_id' => $attachmentModel->topping_id ?? null,
                         ]);
                     }
                 }
             }
 
-            // Store Notification
             OrderNotification::create([
                 'customer_id' => $order->customer_id,
                 'order_id' => $order->id,
-                'read_status' => false, // Default to unread
+                'read_status' => false,
             ]);
+
+            // Keep customer contact / address in sync for next checkout.
+            $customer = User::find($order->customer_id);
+            if ($customer) {
+                $updates = array_filter([
+                    'phone_number' => $order->phone_number ?: null,
+                    'area_code' => $order->area_code ?: null,
+                    'address' => $order->address ?: null,
+                    'latitude' => ($order->latitude && $order->latitude !== '0') ? $order->latitude : null,
+                    'longitude' => ($order->longitude && $order->longitude !== '0') ? $order->longitude : null,
+                ], static fn ($v) => $v !== null && $v !== '');
+                if ($updates) {
+                    $customer->fill($updates);
+                    $customer->save();
+                }
+                if (! empty($validated['marketing_opt_in']) && \Schema::hasColumn('users', 'marketing_opt_in')) {
+                    $customer->marketing_opt_in = (bool) $validated['marketing_opt_in'];
+                    $customer->save();
+                }
+            }
 
             DB::commit();
 
-            // Send FCM notifications
             try {
-                // Send notification to customer
-                $customer = User::find($order->customer_id);
                 if ($customer) {
                     \App\Helpers\FcmNotificationHelper::sendOrderNotification($customer, $order->id, 'placed');
                 }
-
-                // Send notification to admins
                 \App\Helpers\FcmNotificationHelper::notifyAdminsAboutNewOrder($order->id);
             } catch (\Exception $e) {
-                // Log FCM error but don't fail the order
-                Log::error('FCM notification failed: ' . $e->getMessage());
+                Log::error('FCM notification failed: '.$e->getMessage());
             }
 
-            // Broadcast order event to trigger sound notification
             \App\Helpers\BroadcastHelper::broadcastOrderCreated($order->id);
 
-            // Send confirmation email to customer
             try {
                 $order->load(['customer', 'order_items.menu_item', 'order_items.size', 'order_items.orderAttachments.attachment']);
                 if ($order->customer && $order->customer->email) {
                     Mail::to($order->customer->email)->send(new OrderConfirmation($order));
                 }
             } catch (\Exception $e) {
-                // Log email error but don't fail the order
-
+                Log::warning('Order confirmation email failed: '.$e->getMessage());
             }
+
+            $order->refresh();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Order placed successfully!',
                 'order_id' => $order->id,
+                'data' => [
+                    'order_id' => $order->id,
+                    'status' => $order->status,
+                    'payment_method' => $order->payment_method,
+                    'total_price' => (float) $order->total_price,
+                    'delivery_datetime' => optional($order->delivery_datetime)->toIso8601String(),
+                    'type' => (int) $order->type,
+                    'type_label' => ((int) $order->type === 1) ? 'delivery' : 'collection',
+                    'reward_coins_redeemed' => (int) ($order->reward_coins_redeemed ?? 0),
+                    'reward_discount' => (float) ($order->reward_discount ?? 0),
+                ],
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
-
+            $status = str_contains(strtolower($e->getMessage()), 'minimum order') ? 422 : 500;
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to place the order: ' . $e->getMessage(),
+                'message' => 'Failed to place the order: '.$e->getMessage(),
                 'error' => $e->getMessage(),
-            ], 500);
+            ], $status);
+        }
+    }
+
+    /**
+     * Ensure an online PaymentIntent succeeded and matches the charged total.
+     */
+    private function assertSuccessfulStripePayment(?string $paymentIntentId, float $expectedTotal): void
+    {
+        if (! $paymentIntentId) {
+            throw new \Exception('Missing Stripe payment intent.');
+        }
+
+        $secret = env('STRIPE_SECRET');
+        if (! $secret) {
+            throw new \Exception('Stripe is not configured on the server.');
+        }
+
+        Stripe::setApiKey($secret);
+        $intent = \Stripe\PaymentIntent::retrieve($paymentIntentId);
+
+        if (($intent->status ?? '') !== 'succeeded') {
+            throw new \Exception('Card payment was not completed (status: '.($intent->status ?? 'unknown').').');
+        }
+
+        $paidCents = (int) ($intent->amount_received ?? $intent->amount ?? 0);
+        $expectedCents = (int) round($expectedTotal * 100);
+        if ($paidCents > 0 && abs($paidCents - $expectedCents) > 1) {
+            throw new \Exception(
+                'Paid amount does not match order total (paid €'.number_format($paidCents / 100, 2)
+                .', expected €'.number_format($expectedTotal, 2).').'
+            );
         }
     }
 
@@ -553,6 +788,9 @@ class ApiDataController extends Controller
                 'description' => $menuItem->description,
                 'image' => $menuItem->image,
                 'price' => $menuItem->price,
+            'is_spicy' => (bool) $menuItem->is_spicy,
+            'is_vegetarian' => (bool) $menuItem->is_vegetarian,
+            'is_vegan' => (bool) $menuItem->is_vegan,
                 'menu_id' => $menuItem->menu_id,
             ];
         });
@@ -709,9 +947,11 @@ class ApiDataController extends Controller
             ], 404);
         }
 
-        // Update the order status to 5
-        $order->status = 5;
+        $previous = (int) $order->status;
+        $order->status = OrderStatuses::COMPLETED;
         $order->save();
+
+        app(RewardService::class)->handleStatusChange($order, $previous, OrderStatuses::COMPLETED);
 
         // Load customer relationship
         $order->load(['customer']);
@@ -1372,10 +1612,10 @@ class ApiDataController extends Controller
                                             }
 
                                             if ($attachmentModel) {
-                                                OrderMenuAttachment::create([
+                                                OrderAttachment::create([
                                                     'order_item_id' => $orderItem->id,
                                                     'attachment_id' => $attachmentModel->id,
-                                                    'quantity' => $attachment['quantity'],
+                                                    'quantity' => max(1, (int) ($attachment['quantity'] ?? 1)),
                                                     'topping_id' => $attachmentModel->topping_id ?? null,
                                                 ]);
                                             }
@@ -1556,12 +1796,39 @@ class ApiDataController extends Controller
     {
         try {
             $delivery = Delivery::first();
+            $stripeReady = (bool) env('STRIPE_SECRET') && (bool) env('STRIPE_KEY');
+
             $settings = [
-                'min_order_value' => $delivery ? ($delivery->min_order ?? 0) : 0,
+                'min_order_value' => $delivery ? (float) ($delivery->min_order ?? 0) : 0,
+                'currency' => 'eur',
+                'currency_symbol' => '€',
+                'stripe_enabled' => $stripeReady,
+                'cash_enabled' => true,
+                'features' => [
+                    'delivery' => true,
+                    'collection' => true,
+                    'vouchers' => true,
+                ],
+                'restaurant' => [
+                    'name' => config('app.name'),
+                    'phone' => env('RESTAURANT_PHONE', ''),
+                    'support_email' => env('SUPPORT_EMAIL', env('MAIL_FROM_ADDRESS', '')),
+                ],
+                'fees' => $delivery ? [
+                    'id' => $delivery->id,
+                    'delivery_price' => (float) ($delivery->delivery_price ?? 0),
+                    'free_delivery_limit' => (float) ($delivery->free_delivery_limit ?? 0),
+                    'service_fees' => (float) ($delivery->service_fees ?? 0),
+                    'min_order' => (float) ($delivery->min_order ?? 0),
+                    'discount_for_all' => $delivery->discount_for_all !== null
+                        ? (float) $delivery->discount_for_all
+                        : null,
+                ] : null,
             ];
 
             return response()->json([
                 'success' => true,
+                'status' => true,
                 'data' => $settings,
             ], 200);
         } catch (\Exception $e) {
@@ -1635,9 +1902,12 @@ class ApiDataController extends Controller
                 'amount' => $amountCents,
                 'currency' => $currency,
                 'payment_method_types' => ['card'],
-                'metadata' => [
+                'metadata' => array_filter([
                     'source' => 'oscar_mobile',
-                ],
+                    'customer_id' => optional(Auth::guard('sanctum')->user())->id,
+                    'app_version' => $request->header('X-App-Version'),
+                    'platform' => $request->header('X-App-Platform'),
+                ]),
             ]);
 
             return response()->json([

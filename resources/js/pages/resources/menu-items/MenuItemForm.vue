@@ -45,6 +45,10 @@ export type MenuItemFormState = {
     image: File | null;
     remove_image: boolean;
     status: boolean;
+    is_basket_recommendation: boolean;
+    is_spicy: boolean;
+    is_vegetarian: boolean;
+    is_vegan: boolean;
     sizes: SizeRow[];
     toppings: ToppingRow[];
 };
@@ -190,12 +194,65 @@ function removeAttachment(toppingIndex: number, attachmentIndex: number): void {
                         step="0.01"
                         min="0"
                     />
-                    <div class="sm:col-span-2 rounded-xl border border-border/70 px-4">
+                    <div
+                        class="rounded-xl border border-border/70 px-4 sm:col-span-2"
+                    >
                         <SettingsToggleRow
                             :title="t('Active')"
-                            :description="t('Inactive items stay hidden on the storefront.')"
+                            :description="
+                                t(
+                                    'Inactive items stay hidden on the storefront.',
+                                )
+                            "
                             :model-value="form.status"
-                            @update:model-value="(value) => (form.status = value)"
+                            @update:model-value="
+                                (value) => (form.status = value)
+                            "
+                        />
+                        <SettingsToggleRow
+                            :title="t('Show in basket recommendations')"
+                            :description="
+                                t(
+                                    'Display this item in the mobile basket’s Have you seen section.',
+                                )
+                            "
+                            :model-value="form.is_basket_recommendation"
+                            @update:model-value="
+                                (value) =>
+                                    (form.is_basket_recommendation = value)
+                            "
+                        />
+                        <SettingsToggleRow
+                            :title="t('Spicy')"
+                            :description="
+                                t('Show a spicy badge on this item in the app.')
+                            "
+                            :model-value="form.is_spicy"
+                            @update:model-value="
+                                (value) => (form.is_spicy = value)
+                            "
+                        />
+                        <SettingsToggleRow
+                            :title="t('Vegetarian')"
+                            :description="
+                                t(
+                                    'Show a vegetarian badge on this item in the app.',
+                                )
+                            "
+                            :model-value="form.is_vegetarian"
+                            @update:model-value="
+                                (value) => (form.is_vegetarian = value)
+                            "
+                        />
+                        <SettingsToggleRow
+                            :title="t('Vegan')"
+                            :description="
+                                t('Show a vegan badge on this item in the app.')
+                            "
+                            :model-value="form.is_vegan"
+                            @update:model-value="
+                                (value) => (form.is_vegan = value)
+                            "
                         />
                     </div>
                     <MisTextareaField
@@ -216,7 +273,12 @@ function removeAttachment(toppingIndex: number, attachmentIndex: number): void {
             :icon="Layers"
         >
             <template #actions>
-                <Button type="button" size="sm" variant="outline" @click="addSize">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    @click="addSize"
+                >
                     <Plus class="size-4" />
                     {{ t('Add size') }}
                 </Button>
@@ -326,9 +388,7 @@ function removeAttachment(toppingIndex: number, attachmentIndex: number): void {
                         </div>
                     </div>
 
-                    <div
-                        class="rounded-xl border border-border/60 px-4"
-                    >
+                    <div class="rounded-xl border border-border/60 px-4">
                         <SettingsToggleRow
                             :title="t('Optional group')"
                             :description="t('Customers can skip this group.')"
@@ -366,7 +426,9 @@ function removeAttachment(toppingIndex: number, attachmentIndex: number): void {
                                 :id="`att-name-${toppingIndex}-${attachmentIndex}`"
                                 v-model="attachment.name"
                                 :label="
-                                    attachmentIndex === 0 ? t('Name') : undefined
+                                    attachmentIndex === 0
+                                        ? t('Name')
+                                        : undefined
                                 "
                                 :placeholder="t('Name')"
                                 required
