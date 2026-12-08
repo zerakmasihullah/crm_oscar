@@ -62,7 +62,7 @@ const lastUpdated = computed(() =>
               <h2 class="text-xl sm:text-2xl font-bold text-foreground mt-8 mb-4">1. Who We Are</h2>
               <p class="text-sm sm:text-base leading-relaxed">
                 In these terms, &quot;we&quot;, &quot;us&quot;, and &quot;our&quot; means Doner House, trading from 17 John&apos;s Street, Limerick, Ireland. You can contact us by email at 
-                <a href="mailto:support@oscarlimerick.com" class="text-orange-500 hover:underline">support@oscarlimerick.com</a>
+                <a href="mailto:support@donerhouse.ie" class="text-orange-500 hover:underline">support@donerhouse.ie</a>
                 , by phone on 
                 <a href="tel:+35361597178" class="text-orange-500 hover:underline">061 597 178</a>
                 , or via our 
@@ -268,10 +268,10 @@ const lastUpdated = computed(() =>
                   <a href="tel:+35361597178" class="text-orange-500 hover:underline">061 597 178</a>
                   <br />
                   Email: 
-                  <a href="mailto:info@oscarlimerick.com" class="text-orange-500 hover:underline">info@oscarlimerick.com</a>
+                  <a href="mailto:info@donerhouse.ie" class="text-orange-500 hover:underline">info@donerhouse.ie</a>
                   <br />
                   Support: 
-                  <Link href="/support" class="text-orange-500 hover:underline">oscarlimerick.com/support</Link>
+                  <Link href="/support" class="text-orange-500 hover:underline">donerhouse.ie/support</Link>
                 </p>
               </div>
             </section>

@@ -38,17 +38,17 @@ const ogImageAlt = computed(
 );
 
 const keywords = [
-    "Doner House Limerick official website",
-    "Doner House",
-    'oscarlimerick.com',
-    'order pizza direct Limerick',
+    'Doner House Limerick official website',
+    'Doner House',
+    'donerhouse.ie',
+    'info@donerhouse.ie',
+    'doner kebab Limerick',
+    'order doner direct Limerick',
     'pizza takeaway Limerick',
-    'kebab Limerick',
-    'pizza delivery Limerick',
+    'kebab delivery Limerick',
     "kebab delivery John's Street",
-    'Irishtown pizza',
+    'Irishtown takeaway',
     'Limerick takeaway',
-    'order pizza online Limerick',
     "17 John's Street Limerick",
 ].join(', ');
 </script>

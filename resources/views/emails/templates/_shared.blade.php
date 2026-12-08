@@ -1,6 +1,6 @@
 @php
     $brandName = "Doner House";
-    $siteUrl = config('app.url', 'https://www.oscarlimerick.com');
+    $siteUrl = config('app.url', 'https://www.donerhouse.ie');
     $unsubscribeUrl = $unsubscribeUrl ?? ($recipientEmail ? \App\Http\Controllers\MarketingUnsubscribeController::signedUrl($recipientEmail) : $siteUrl);
 @endphp
 <div class="footer">

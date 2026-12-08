@@ -174,7 +174,7 @@ const lastUpdated = computed(() =>
                 <p class="text-sm sm:text-base leading-relaxed">
                   <strong class="text-foreground">Doner House</strong><br />
                   17 John&apos;s Street, Limerick, Ireland<br />
-                  Email: support@oscarlimerick.com
+                  Email: info@donerhouse.ie · support@donerhouse.ie
                 </p>
               </div>
             </section>

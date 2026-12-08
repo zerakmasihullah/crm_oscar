@@ -97,7 +97,7 @@ const year = new Date().getFullYear();
             >
                 <p>
                     © {{ year }} {{ BUSINESS.name }}. Official website:
-                    <span class="text-foreground">oscarlimerick.com</span>
+                    <span class="text-foreground">donerhouse.ie</span>
                 </p>
                 <p>
                     {{ BUSINESS.address.streetAddress }}, {{ BUSINESS.address.addressLocality }} · Pizza &amp; kebab

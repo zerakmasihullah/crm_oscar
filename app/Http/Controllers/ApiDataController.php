@@ -1453,7 +1453,7 @@ class ApiDataController extends Controller
             // Stripe doesn't support negative unit_amount values, so discount is applied by reducing item prices
 
             // Get frontend URL from env or default
-            $frontendUrl = env('FRONTEND_URL', 'https://oscarlimerick.com');
+            $frontendUrl = env('FRONTEND_URL', 'https://www.donerhouse.ie');
 
             // Get customer information if customer_id is provided
             $customerEmail = null;

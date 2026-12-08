@@ -9,7 +9,7 @@ const USE_LOCAL_API = false; // Change this to false for production
 const LOCAL_API_URL = 'http://127.0.0.1:8000/api';
 
 // Production API URL
-const PRODUCTION_API_URL = 'https://order.oscarlimerick.com/api';
+const PRODUCTION_API_URL = 'https://order.donerhouse.ie/api';
 
 function getApiBaseUrl(): string {
   // Same Laravel app: use relative /api by default

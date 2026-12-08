@@ -21,7 +21,7 @@
             <strong style="color:#fff">{{ $email }}</strong>
             anymore. You can still order anytime on our website.
         </p>
-        <a href="{{ config('app.url', 'https://www.oscarlimerick.com') }}">Back to menu</a>
+        <a href="{{ config('app.url', 'https://www.donerhouse.ie') }}">Back to menu</a>
     </div>
 </body>
 </html>

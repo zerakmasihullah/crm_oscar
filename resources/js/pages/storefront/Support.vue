@@ -52,7 +52,7 @@ function supportFaqJsonLd() {
                 name: 'Do you deliver pizza and kebab in Limerick?',
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: "Yes. Order online at oscarlimerick.com for local delivery in and around Limerick, or collect from 17 John's Street, Irishtown.",
+                    text: `Yes. Order online at donerhouse.ie for local delivery in and around Limerick, or collect from ${BUSINESS.address.streetAddress}, Irishtown.`,
                 },
             },
             {
@@ -60,7 +60,7 @@ function supportFaqJsonLd() {
                 name: "What is the official website for Doner House Limerick?",
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: "The official website is https://www.oscarlimerick.com. Order pizza and kebab there for collection or delivery, or use the official Doner House app on iOS and Android. Ordering on oscarlimerick.com or the official app goes direct to the restaurant.",
+                    text: `The official website is ${BUSINESS.url}. Order there for collection or delivery, or use the official Doner House app. Orders go direct to the restaurant.`,
                 },
             },
             {
@@ -68,7 +68,7 @@ function supportFaqJsonLd() {
                 name: "How do I order Doner House online without a third-party site?",
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: "Visit www.oscarlimerick.com or download the official Doner House app. Choose delivery or collection, add items from the menu, and checkout. Support is available at info@oscarlimerick.com or 061 597 178.",
+                    text: `Visit donerhouse.ie or download the official Doner House app. Choose delivery or collection, add items, and checkout. Contact us at ${BUSINESS.email} or ${BUSINESS.telephoneDisplay}.`,
                 },
             },
         ],
@@ -83,8 +83,8 @@ const openingHoursRows = [
 
 <template>
     <StorefrontSeo
-        title="Contact & Support | Pizza Takeaway Limerick"
-        description="Contact Doner House in Limerick — phone, email, opening hours and FAQs."
+        title="Contact & Support | Doner House Limerick"
+        description="Contact Doner House — info@donerhouse.ie, 061 597 178, opening hours and FAQs for orders on John's Street, Limerick."
         path="/support"
     />
 
@@ -124,7 +124,7 @@ const openingHoursRows = [
                         <h2 class="text-xl sm:text-2xl font-bold text-foreground">How to Reach Us</h2>
                         <div class="grid gap-3 sm:gap-4">
                             <a
-                                href="mailto:info@oscarlimerick.com"
+                                :href="`mailto:${BUSINESS.email}`"
                                 class="flex items-start gap-3 rounded-xl border border-border bg-muted/50 p-4 hover:bg-muted transition"
                             >
                                 <div
@@ -134,7 +134,7 @@ const openingHoursRows = [
                                 </div>
                                 <div>
                                     <p class="text-foreground font-semibold text-sm sm:text-base">Email</p>
-                                    <p class="text-sm sm:text-base text-orange-500 break-all">info@oscarlimerick.com</p>
+                                    <p class="text-sm sm:text-base text-orange-500 break-all">{{ BUSINESS.email }}</p>
                                     <p class="text-xs sm:text-sm mt-1">
                                         Best for app issues, refunds, and account questions.
                                     </p>
@@ -214,14 +214,14 @@ const openingHoursRows = [
                     <section class="space-y-4">
                         <h2 class="text-xl sm:text-2xl font-bold text-foreground">Official Website</h2>
                         <p class="text-sm sm:text-base leading-relaxed">
-                            <strong class="text-foreground">oscarlimerick.com</strong> is the official website of
+                            <strong class="text-foreground">donerhouse.ie</strong> is the official website of
                             Doner House in Limerick. Order pizza and kebab here for collection or
                             local delivery, or use our official Doner House app on the App Store and Google Play.
                             Ordering on this site or our app goes direct to the restaurant.
                         </p>
                         <p class="text-sm sm:text-base leading-relaxed">
                             Prefer not to use third-party ordering websites? Bookmark
-                            <Link href="/" class="text-orange-500 hover:underline"> www.oscarlimerick.com </Link>
+                            <Link href="/" class="text-orange-500 hover:underline"> www.donerhouse.ie </Link>
                             and order with us directly.
                         </p>
                     </section>

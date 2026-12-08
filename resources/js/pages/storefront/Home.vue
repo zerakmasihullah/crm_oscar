@@ -54,6 +54,7 @@ import {
     type Menu,
     type MenuItem,
 } from '@/lib/storefront/api';
+import { BUSINESS } from '@/lib/storefront/business';
 import { getImageUrl } from '@/lib/storefront/image-utils';
 import { allHomeJsonLd } from '@/lib/storefront/json-ld';
 
@@ -868,9 +869,9 @@ function formatItemPrice(item: MenuItem) {
                                             <div class="flex-1">
                                                 <span class="text-muted-foreground text-sm block mb-1">Email / Support</span>
                                                 <a
-                                                    href="mailto:info@oscarlimerick.com"
+                                                    :href="`mailto:${BUSINESS.email}`"
                                                     class="text-foreground text-sm font-semibold hover:text-orange-500 transition break-all"
-                                                >info@oscarlimerick.com</a>
+                                                >{{ BUSINESS.email }}</a>
                                                 <a href="/support" class="text-orange-500 text-sm font-semibold hover:underline block mt-1">Visit Support page</a>
                                             </div>
                                         </div>

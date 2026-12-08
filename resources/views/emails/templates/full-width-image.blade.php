@@ -51,7 +51,7 @@
                     {!! $promotion->content !!}
                 </div>
                 <div class="cta-container">
-                    <a href="https://www.oscarlimerick.com/" class="cta">Order Now →</a>
+                    <a href="https://www.donerhouse.ie/" class="cta">Order Now →</a>
                 </div>
             </div>
         @else
@@ -64,7 +64,7 @@
                     {!! $promotion->content !!}
                 </div>
                 <div class="cta-container">
-                    <a href="https://www.oscarlimerick.com/" class="cta">Order Now →</a>
+                    <a href="https://www.donerhouse.ie/" class="cta">Order Now →</a>
                 </div>
             </div>
         @endif

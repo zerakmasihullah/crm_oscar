@@ -57,7 +57,7 @@
                         <div class="promotion-content">
                             {!! \Illuminate\Support\Str::limit(strip_tags($promotion->content), 150) !!}
                         </div>
-                        <a href="https://www.oscarlimerick.com/" class="cta">Learn More →</a>
+                        <a href="https://www.donerhouse.ie/" class="cta">Learn More →</a>
                     </div>
                 </div>
             @endif
@@ -67,7 +67,7 @@
                     {!! $promotion->content !!}
                 </div>
                 <div style="text-align: center; margin-top: 25px;">
-                    <a href="https://www.oscarlimerick.com/" class="cta">Order Now →</a>
+                    <a href="https://www.donerhouse.ie/" class="cta">Order Now →</a>
                 </div>
             </div>
             

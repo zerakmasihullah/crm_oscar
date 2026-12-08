@@ -50,7 +50,7 @@ const starters = [
         label: t('Weekend deal'),
         subject: 'Weekend special at Doner House',
         content:
-            '<p>Hungry this weekend? Enjoy our pizza & kebab specials — order online for collection or delivery in Limerick.</p><p><strong>Order now on oscarlimerick.com</strong></p>',
+            '<p>Hungry this weekend? Enjoy our doner, kebab & pizza specials — order online for collection or delivery in Limerick.</p><p><strong>Order now at www.donerhouse.ie</strong></p>',
     },
     {
         label: t('New on menu'),

@@ -2,7 +2,7 @@
  * Single source of truth for NAP and local SEO.
  * Keep address/phone/name identical everywhere (schema, meta, visible copy).
  *
- * oscarlimerick.com is the restaurant-owned official website.
+ * donerhouse.ie is the restaurant-owned official website.
  * Do NOT list third-party ordering platforms in sameAs / url.
  */
 export const BUSINESS = {
@@ -15,12 +15,13 @@ export const BUSINESS = {
   legalName: 'Doner House',
   /** Emphasise owned site so Google prefers this over third-party order pages */
   description:
-    "Doner House official website — order doner, kebab, pizza and more direct from our restaurant at 17 John's Street, Limerick. Collection and local delivery. Order on oscarlimerick.com or our official Doner House app.",
+    "Doner House — order doner, kebab, pizza and more direct from our kitchen at 17 John's Street, Limerick. Collection and local delivery on donerhouse.ie or the official Doner House app.",
   shortDescription:
     "Official website of Doner House, John's Street, Limerick. Order doner & kebab online for collection or local delivery — direct from the restaurant.",
   tagline: 'Official website · Order direct in Limerick',
-  url: 'https://www.oscarlimerick.com',
-  email: 'info@oscarlimerick.com',
+  url: 'https://www.donerhouse.ie',
+  email: 'info@donerhouse.ie',
+  supportEmail: 'support@donerhouse.ie',
   telephone: '+35361597178',
   telephoneDisplay: '061 597 178',
   priceRange: '€',
@@ -86,4 +87,12 @@ export function absoluteUrl(path = "/") {
   const base = BUSINESS.url.replace(/\/$/, "")
   if (!path || path === "/") return `${base}/`
   return `${base}${path.startsWith("/") ? path : `/${path}`}`
+}
+
+export function siteHost(): string {
+  try {
+    return new URL(BUSINESS.url).hostname.replace(/^www\./, '')
+  } catch {
+    return 'donerhouse.ie'
+  }
 }

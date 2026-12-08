@@ -55,7 +55,7 @@
             </div>
 
             <div class="card-footer">
-                <a href="https://www.oscarlimerick.com/" class="cta">Order Now →</a>
+                <a href="https://www.donerhouse.ie/" class="cta">Order Now →</a>
             </div>
             
             @include('emails.templates._shared')

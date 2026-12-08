@@ -39,10 +39,10 @@ export function getImageUrl(imageUrl: string | undefined | null): string | null 
                     return `${window.location.origin}${parsed.pathname}${parsed.search}`;
                 }
             }
-            if (url.includes('oscarlimerick.com')) {
+            if (url.includes('donerhouse.ie') || url.includes('oscarlimerick.com')) {
                 url = url.replace(
-                    /https?:\/\/([^/]*\.)?oscarlimerick\.com/,
-                    'https://order.oscarlimerick.com',
+                    /https?:\/\/([^/]*\.)?(donerhouse\.ie|oscarlimerick\.com)/,
+                    'https://order.donerhouse.ie',
                 );
             }
             return url;
