@@ -432,7 +432,7 @@
 
     <div class="receipt">
         <div class="feed-top">&nbsp;</div>
-        <div class="brand center">Oscar's Pizza &amp; Kebab</div>
+        <div class="brand center">Doner House</div>
 
         <div class="type center">{{ $isDelivery ? 'Delivery' : 'Collection' }}</div>
         <div class="order-no center"># {{ $formattedOrderNo }}</div>

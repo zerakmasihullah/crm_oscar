@@ -38,7 +38,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 });
 
 /*
-| Oscar mobile / ordering API (from OscarWebsite).
+| Doner House mobile / ordering API (from Doner House website).
 | Mounted under /api so paths match the original app (e.g. /api/login, /api/food-menu).
 */
 require __DIR__.'/oscar_api.php';

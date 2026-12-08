@@ -149,7 +149,7 @@ const detailLog = ref<EmailLogRecord | null>(null);
 const selected = ref<Array<string | number>>([]);
 let searchTimer: ReturnType<typeof setTimeout> | null = null;
 const appName = computed(
-    () => (page.props.name as string | undefined) ?? 'Oscar',
+    () => (page.props.name as string | undefined) ?? 'Doner House',
 );
 const logoUrl = computed(() => (page.props.logo as string | null | undefined) ?? null);
 

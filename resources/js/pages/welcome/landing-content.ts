@@ -1,5 +1,5 @@
 /**
- * Landing page copy — Oscar takeaway operations CMS.
+ * Landing page copy — Doner House takeaway operations CMS.
  */
 export const featureGroups: Array<{
     id: string;
@@ -166,7 +166,7 @@ export const highlights: Array<{
     {
         tag: '06',
         titleKey: 'landing.hi.clone.title',
-        title: 'Oscar brand throughout',
+        title: 'Doner House brand throughout',
         bodyKey: 'landing.hi.clone.body',
         body: 'Your colours, logo, and kitchen language — not a generic kit shell.',
     },
@@ -252,7 +252,7 @@ export const commands: Array<{ cmd: string; bodyKey: string; body: string }> = [
     {
         cmd: 'php artisan migrate --seed',
         bodyKey: 'landing.cmd.install',
-        body: 'Install Oscar CMS tables and seed the owner account.',
+        body: 'Install Doner House CMS tables and seed the owner account.',
     },
     {
         cmd: 'php artisan mis:sync-permissions',
@@ -282,7 +282,7 @@ export const stackItems: string[] = [
     'Orders, menu, delivery, promotions',
     'Stripe · FCM · Pusher',
     'Spatie Permission + Activitylog',
-    'Oscar brand theme',
+    'Doner House brand theme',
 ];
 
 export const notIncluded: string[] = [
@@ -299,9 +299,9 @@ export const faqs: Array<{
 }> = [
     {
         qKey: 'landing.faq.1.q',
-        q: 'What is Oscar CMS?',
+        q: 'What is Doner House CMS?',
         aKey: 'landing.faq.1.a',
-        a: 'The operations desk for Oscar takeaway — orders, menu, delivery, promotions, and staff in one system.',
+        a: 'The operations desk for Doner House takeaway — orders, menu, delivery, promotions, and staff in one system.',
     },
     {
         qKey: 'landing.faq.2.q',
@@ -317,7 +317,7 @@ export const faqs: Array<{
     },
     {
         qKey: 'landing.faq.4.q',
-        q: 'Can we keep Oscar branding?',
+        q: 'Can we keep Doner House branding?',
         aKey: 'landing.faq.4.a',
         a: 'Yes — orange brand colours, logo, and takeaway language are the default.',
     },

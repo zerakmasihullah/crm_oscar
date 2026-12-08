@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
 
         $admin->syncRoles(['Owner']);
 
-        OrgSetting::setValue('app_name', config('app.name', 'Oscar'));
+        OrgSetting::setValue('app_name', config('app.name', 'Doner House'));
         OrgSetting::setValue('default_locale', config('app.locale', 'en'));
         OrgSetting::setValue('calendar_system', 'gregorian');
         OrgSetting::setValue('logo_path', '/brand/oscar-mark.svg');
@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
 
         app(NotificationService::class)->notifyUser(
             $admin,
-            'Welcome to Oscar CMS',
+            'Welcome to Doner House CMS',
             'You are signed in as Owner. Manage orders, menu, delivery, and staff from the sidebar.',
             'success',
             '/settings/general',

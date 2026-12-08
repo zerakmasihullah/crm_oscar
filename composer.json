@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "oscar/cms",
     "type": "project",
-    "description": "Oscar takeaway order management CMS \u2014 pizza, kebab, delivery, and kitchen ops.",
+    "description": "Doner House takeaway order management CMS \u2014 pizza, kebab, delivery, and kitchen ops.",
     "keywords": [
         "oscar",
         "takeaway",

@@ -158,7 +158,7 @@
         </div>
 
         <div class="footer">
-            <p><strong>Oscar's Pizza & Kebab</strong></p>
+            <p><strong>Doner House</strong></p>
             <p>&copy; {{ date('Y') }} All rights reserved.</p>
         </div>
     </div>

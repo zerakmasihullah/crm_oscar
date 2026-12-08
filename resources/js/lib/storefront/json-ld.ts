@@ -143,7 +143,7 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     "@id": websiteId(),
     name: `${BUSINESS.name} Official Website`,
-    alternateName: ["Oscar's Pizza Limerick", "oscarlimerick.com", BUSINESS.alternateName[0]],
+    alternateName: [BUSINESS.alternateName[0], "oscarlimerick.com", "DonerHouse"],
     url: absoluteUrl("/"),
     description: BUSINESS.shortDescription,
     inLanguage: "en-IE",

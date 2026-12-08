@@ -431,7 +431,7 @@ function formatItemPrice(item: MenuItem) {
                         <div class="flex flex-col gap-2">
                             <div class="flex items-start justify-between">
                                 <div class="flex flex-col gap-2 flex-1">
-                                    <h1 class="text-xl md:text-2xl font-bold text-foreground">Oscar&apos;s Pizza &amp; Kebab</h1>
+                                    <h1 class="text-xl md:text-2xl font-bold text-foreground">Doner House</h1>
                                     <p class="text-sm text-orange-500 font-semibold">
                                         Official website · Order direct · John&apos;s Street, Limerick
                                     </p>
@@ -474,7 +474,7 @@ function formatItemPrice(item: MenuItem) {
                                 <input
                                     v-model="searchQuery"
                                     type="text"
-                                    placeholder="Search in Oscar's Pizza & Kebab"
+                                    placeholder="Search in Doner House"
                                     class="w-full pl-12 md:pl-14 pr-4 md:pr-5 py-3 md:py-3.5 bg-card text-foreground text-sm md:text-base placeholder-muted-foreground rounded-full border-2 border-border focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition shadow-md"
                                 />
                             </div>
@@ -667,7 +667,7 @@ function formatItemPrice(item: MenuItem) {
                 <div class="px-6 py-6 flex-1">
                     <div class="space-y-4">
                         <p class="text-foreground text-base leading-relaxed">
-                            Thank you for visiting Oscar's Pizza & Kebab! We're currently closed and will be opening at
+                            Thank you for visiting Doner House! We're currently closed and will be opening at
                             <span class="font-bold text-orange-500">3:00 PM</span> today.
                         </p>
                         <p class="text-muted-foreground text-sm leading-relaxed">
@@ -744,8 +744,8 @@ function formatItemPrice(item: MenuItem) {
                             <div class="bg-card rounded-xl overflow-hidden border border-border shadow-lg">
                                 <div class="relative w-full h-64 md:h-72">
                                     <iframe
-                                        src="https://maps.google.com/maps?q=Oscar%27s+Pizza+%26+Kebab%2C+17+John%27s+Street%2C+Limerick%2C+Ireland&z=16&output=embed"
-                                        title="Oscar's Pizza & Kebab location on Google Maps — 17 John's Street, Limerick"
+                                        src="https://maps.google.com/maps?q=Doner+House%2C+17+John%27s+Street%2C+Limerick%2C+Ireland&z=16&output=embed"
+                                        title="Doner House location on Google Maps — 17 John's Street, Limerick"
                                         width="100%"
                                         height="100%"
                                         style="border: 0"
@@ -764,7 +764,7 @@ function formatItemPrice(item: MenuItem) {
                                             </p>
                                         </div>
                                         <a
-                                            href="https://www.google.com/maps/search/?api=1&query=Oscar%27s+Pizza+%26+Kebab%2C+17+John%27s+Street%2C+Limerick%2C+Ireland"
+                                            href="https://www.google.com/maps/search/?api=1&query=Doner+House%2C+17+John%27s+Street%2C+Limerick%2C+Ireland"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition shadow-md w-full dark:bg-orange-600 inline-block text-center"
@@ -784,7 +784,7 @@ function formatItemPrice(item: MenuItem) {
                                 A Little Bit About Us
                             </h3>
                             <p class="text-muted-foreground leading-relaxed text-sm">
-                                Indulge your taste buds in a flavorful journey at Oscar&apos;s Pizza &amp; Kebab on John&apos;s Street in Limerick — your local destination for mouthwatering kebabs and delectable pizza. Our chefs skillfully craft each dish, combining traditional recipes with a modern twist, ensuring every bite is a burst of authentic flavors. Whether you&apos;re craving a succulent shawarma, tender grilled meats, or vegetarian delights, Oscar&apos;s has something to satisfy every palate. Experience the essence of Middle Eastern and Mediterranean cuisine, available for collection from Irishtown or delivery across Limerick. Elevate your mealtime today!
+                                Indulge your taste buds in a flavorful journey at Doner House on John&apos;s Street in Limerick — your local destination for mouthwatering kebabs and delectable pizza. Our chefs skillfully craft each dish, combining traditional recipes with a modern twist, ensuring every bite is a burst of authentic flavors. Whether you&apos;re craving a succulent shawarma, tender grilled meats, or vegetarian delights, Doner House has something to satisfy every palate. Experience the essence of Middle Eastern and Mediterranean cuisine, available for collection from Irishtown or delivery across Limerick. Elevate your mealtime today!
                             </p>
                         </div>
 
@@ -844,7 +844,7 @@ function formatItemPrice(item: MenuItem) {
                                             <Building2 class="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
                                             <div class="flex-1">
                                                 <span class="text-muted-foreground text-sm block mb-1">Business Name</span>
-                                                <span class="text-foreground text-sm font-semibold">Oscar's Pizza & Kebab</span>
+                                                <span class="text-foreground text-sm font-semibold">Doner House</span>
                                             </div>
                                         </div>
                                         <div class="flex items-start gap-2 pt-2 border-t border-border">

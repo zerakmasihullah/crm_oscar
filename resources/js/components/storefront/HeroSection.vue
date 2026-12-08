@@ -5,7 +5,7 @@
     <div class="relative w-full h-[250px] sm:h-[350px] lg:h-[400px] overflow-hidden">
         <img
             src="/storefront/hero.png"
-            alt="Oscar's Pizza & Kebab official takeaway on John's Street, Limerick — pizza, kebab and Mediterranean food for delivery and collection"
+            alt="Doner House official takeaway on John's Street, Limerick — pizza, kebab and Mediterranean food for delivery and collection"
             class="absolute inset-0 object-cover object-center w-full h-full"
         />
 

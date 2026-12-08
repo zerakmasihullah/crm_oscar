@@ -10,7 +10,7 @@ defineProps<{
 }>();
 
 const page = usePage();
-const appName = computed(() => page.props.name || 'Oscar');
+const appName = computed(() => page.props.name || 'Doner House');
 const logo = computed(() => {
     const value = page.props.logo;
 

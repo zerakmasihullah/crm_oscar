@@ -140,7 +140,7 @@ class ReservationController extends Controller
                 <p>Congratulations! We are pleased to inform you that your reservation has been <strong>approved</strong>.</p>
                 <p>Thank you for choosing us.</p>
                 <p>Best regards,</p>
-                <p>Oscar Pizza Kabab House</p>
+                <p>Doner House</p>
             ';
         } else {
             $subject = 'Your Reservation is Rejected';
@@ -148,7 +148,7 @@ class ReservationController extends Controller
                 <p>We are sorry to inform you that we are unable to accept new reservations at this time.</p>
                 <p>If you have any questions or need further assistance, please don\'t hesitate to contact us.</p>
                 <p>Best regards,</p>
-                <p>Oscar Pizza Kabab House</p>
+                <p>Doner House</p>
             ';
         }
 

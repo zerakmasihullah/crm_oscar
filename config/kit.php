@@ -53,9 +53,9 @@ return [
     */
 
     'seo' => [
-        'default_description' => 'Oscar CMS — takeaway order management for pizza & kebab: live orders, menu, delivery, promotions, and staff.',
+        'default_description' => 'Doner House CMS — takeaway order management for pizza & kebab: live orders, menu, delivery, promotions, and staff.',
         'default_image' => '/brand/hero-pizza.jpg',
-        'keywords' => 'Oscar, takeaway, pizza, kebab, orders, delivery, restaurant CMS, kitchen',
+        'keywords' => 'Doner House, takeaway, pizza, kebab, orders, delivery, restaurant CMS, kitchen',
     ],
 
 ];

@@ -1,12 +1,12 @@
-# Oscar CMS
+# Doner House CMS
 
-Takeaway order management for **Oscar's Pizza & Kebab** — live orders, menu, delivery, promotions, and staff.
+Takeaway order management for **Doner House** — live orders, menu, delivery, promotions, and staff.
 
 ## Stack
 
 - Laravel 13 + Fortify + Sanctum
 - Inertia 3 + Vue 3 + TypeScript + Tailwind 4
-- Oscar brand theme (orange `#EA7516`)
+- Doner House brand theme (orange `#EA7516`)
 - Spatie Permission + Activitylog
 - Stripe · FCM · Pusher for order flow
 

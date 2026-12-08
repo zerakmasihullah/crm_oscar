@@ -10,7 +10,7 @@ import './welcome/welcome-premium.css';
 const page = usePage();
 const { t } = useTranslations();
 
-const appName = computed(() => page.props.name || 'Oscar');
+const appName = computed(() => page.props.name || 'Doner House');
 const isAuthenticated = computed(() => !!page.props.auth.user);
 const logo = computed(() => {
     const value = page.props.logo;

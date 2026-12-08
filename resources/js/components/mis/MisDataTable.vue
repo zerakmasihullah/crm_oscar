@@ -755,7 +755,7 @@ function runPrint(): void {
     const appName =
         typeof page.props.name === 'string' && page.props.name.trim() !== ''
             ? page.props.name
-            : 'Oscar';
+            : 'Doner House';
     const logo =
         typeof page.props.logo === 'string' && page.props.logo.trim() !== ''
             ? page.props.logo

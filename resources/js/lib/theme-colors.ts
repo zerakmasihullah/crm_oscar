@@ -29,7 +29,7 @@ export type ThemePreset = {
 
 export const THEME_COLORS_STORAGE_KEY = 'theme-colors';
 
-/** Oscar takeaway defaults — charcoal shell, brand orange, warm gold. */
+/** Doner House takeaway defaults — charcoal shell, brand orange, warm gold. */
 export const DEFAULT_THEME_COLORS: ThemeColorSettings = {
     brand: '#1a120b',
     secondary: '#e4c590',
@@ -46,7 +46,7 @@ export const DEFAULT_THEME_COLORS: ThemeColorSettings = {
 export const THEME_PRESETS: ThemePreset[] = [
     {
         id: 'oscar',
-        labelKey: 'Oscar',
+        labelKey: 'Doner House',
         descriptionKey: 'Pizza & kebab orange with warm charcoal',
         settings: { ...DEFAULT_THEME_COLORS },
     },

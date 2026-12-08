@@ -130,9 +130,9 @@ export default defineConfig({
             injectRegister: false,
             includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
             manifest: {
-                name: 'Oscar CMS',
-                short_name: 'Oscar',
-                description: 'Oscar takeaway order management — kitchen, delivery, and staff',
+                name: 'Doner House CMS',
+                short_name: 'Doner House',
+                description: 'Doner House takeaway order management — kitchen, delivery, and staff',
                 theme_color: '#ea7516',
                 background_color: '#f7f3ee',
                 display: 'standalone',

@@ -183,7 +183,7 @@
         </div>
 
         <div class="footer">
-            <p><strong>Oscar's Pizza & Kebab</strong></p>
+            <p><strong>Doner House</strong></p>
             <p>If you have any questions, please contact us at your convenience.</p>
             <p>&copy; {{ date('Y') }} All rights reserved.</p>
         </div>

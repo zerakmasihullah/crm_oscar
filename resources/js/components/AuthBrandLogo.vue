@@ -19,7 +19,7 @@ const props = withDefaults(
 );
 
 const page = usePage();
-const name = computed(() => page.props.name || 'Oscar');
+const name = computed(() => page.props.name || 'Doner House');
 const logo = computed(() => {
     const value = page.props.logo;
 

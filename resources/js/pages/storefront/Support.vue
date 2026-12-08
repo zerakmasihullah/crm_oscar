@@ -25,7 +25,7 @@ function supportFaqJsonLd() {
         mainEntity: [
             {
                 '@type': 'Question',
-                name: "Where is Oscar's Pizza & Kebab in Limerick?",
+                name: "Where is Doner House in Limerick?",
                 acceptedAnswer: {
                     '@type': 'Answer',
                     text: `${BUSINESS.name} is at ${BUSINESS.address.full}. You can collect orders from the restaurant or order online for local delivery in Limerick.`,
@@ -33,7 +33,7 @@ function supportFaqJsonLd() {
             },
             {
                 '@type': 'Question',
-                name: "What are the opening hours for Oscar's Pizza Limerick?",
+                name: "What are the opening hours for Doner House Limerick?",
                 acceptedAnswer: {
                     '@type': 'Answer',
                     text: 'Monday to Thursday 15:00–00:30. Friday to Sunday 15:00–01:30.',
@@ -41,7 +41,7 @@ function supportFaqJsonLd() {
             },
             {
                 '@type': 'Question',
-                name: "How can I contact Oscar's Pizza & Kebab?",
+                name: "How can I contact Doner House?",
                 acceptedAnswer: {
                     '@type': 'Answer',
                     text: `Call ${BUSINESS.telephoneDisplay} or email ${BUSINESS.email}. For order issues during opening hours, phone is fastest.`,
@@ -57,18 +57,18 @@ function supportFaqJsonLd() {
             },
             {
                 '@type': 'Question',
-                name: "What is the official website for Oscar's Pizza Limerick?",
+                name: "What is the official website for Doner House Limerick?",
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: "The official website is https://www.oscarlimerick.com. Order pizza and kebab there for collection or delivery, or use the official Oscar's Pizza app on iOS and Android. Ordering on oscarlimerick.com or the official app goes direct to the restaurant.",
+                    text: "The official website is https://www.oscarlimerick.com. Order pizza and kebab there for collection or delivery, or use the official Doner House app on iOS and Android. Ordering on oscarlimerick.com or the official app goes direct to the restaurant.",
                 },
             },
             {
                 '@type': 'Question',
-                name: "How do I order Oscar's Pizza & Kebab online without a third-party site?",
+                name: "How do I order Doner House online without a third-party site?",
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: "Visit www.oscarlimerick.com or download the official Oscar's Pizza app. Choose delivery or collection, add items from the menu, and checkout. Support is available at info@oscarlimerick.com or 061 597 178.",
+                    text: "Visit www.oscarlimerick.com or download the official Doner House app. Choose delivery or collection, add items from the menu, and checkout. Support is available at info@oscarlimerick.com or 061 597 178.",
                 },
             },
         ],
@@ -84,7 +84,7 @@ const openingHoursRows = [
 <template>
     <StorefrontSeo
         title="Contact & Support | Pizza Takeaway Limerick"
-        description="Contact Oscar's Pizza & Kebab in Limerick — phone, email, opening hours and FAQs."
+        description="Contact Doner House in Limerick — phone, email, opening hours and FAQs."
         path="/support"
     />
 
@@ -114,7 +114,7 @@ const openingHoursRows = [
             <div class="bg-card rounded-xl p-4 sm:p-6 md:p-8 border border-border shadow-sm">
                 <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-3">Customer Support</h1>
                 <p class="text-sm sm:text-base text-muted-foreground leading-relaxed mb-8">
-                    Need help with an order, the Oscar&apos;s Pizza app, or anything else? We serve pizza and kebab
+                    Need help with an order, the Doner House app, or anything else? We serve pizza and kebab
                     takeaway from John&apos;s Street in Limerick — contact us using the details below and we will get
                     back to you as soon as possible.
                 </p>
@@ -168,13 +168,13 @@ const openingHoursRows = [
                                 <div>
                                     <p class="text-foreground font-semibold text-sm sm:text-base">Restaurant Address</p>
                                     <p class="text-sm sm:text-base text-foreground">
-                                        Oscar&apos;s Pizza &amp; Kebab<br />
+                                        Doner House<br />
                                         17 John&apos;s Street<br />
                                         Irishtown, Limerick<br />
                                         V94 KR22, Ireland
                                     </p>
                                     <a
-                                        href="https://www.google.com/maps/search/?api=1&query=Oscar%27s+Pizza+%26+Kebab%2C+17+John%27s+Street%2C+Limerick%2C+Ireland"
+                                        href="https://www.google.com/maps/search/?api=1&query=Doner+House%2C+17+John%27s+Street%2C+Limerick%2C+Ireland"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="text-xs sm:text-sm text-orange-500 hover:underline mt-1 inline-block"
@@ -215,8 +215,8 @@ const openingHoursRows = [
                         <h2 class="text-xl sm:text-2xl font-bold text-foreground">Official Website</h2>
                         <p class="text-sm sm:text-base leading-relaxed">
                             <strong class="text-foreground">oscarlimerick.com</strong> is the official website of
-                            Oscar&apos;s Pizza &amp; Kebab in Limerick. Order pizza and kebab here for collection or
-                            local delivery, or use our official Oscar&apos;s Pizza app on the App Store and Google Play.
+                            Doner House in Limerick. Order pizza and kebab here for collection or
+                            local delivery, or use our official Doner House app on the App Store and Google Play.
                             Ordering on this site or our app goes direct to the restaurant.
                         </p>
                         <p class="text-sm sm:text-base leading-relaxed">
@@ -234,7 +234,7 @@ const openingHoursRows = [
                             <li>App login, account, or payment problems</li>
                             <li>Allergy and dietary information</li>
                             <li>Refunds and order corrections</li>
-                            <li>General feedback about Oscar&apos;s Pizza</li>
+                            <li>General feedback about Doner House</li>
                         </ul>
                     </section>
 

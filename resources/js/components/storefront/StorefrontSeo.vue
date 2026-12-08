@@ -38,8 +38,8 @@ const ogImageAlt = computed(
 );
 
 const keywords = [
-    "Oscar's Pizza Limerick official website",
-    "Oscar's Pizza & Kebab",
+    "Doner House Limerick official website",
+    "Doner House",
     'oscarlimerick.com',
     'order pizza direct Limerick',
     'pizza takeaway Limerick',

@@ -224,7 +224,7 @@ const theme = computed<Theme>(() => {
                             :style="{ background: theme.headerBg, color: theme.headerText }"
                         >
                             <p class="text-[11px] font-medium uppercase tracking-wider opacity-70">
-                                Oscar’s
+                                Doner House
                             </p>
                             <p class="text-sm font-semibold leading-snug">{{ displaySubject }}</p>
                             <span
@@ -303,7 +303,7 @@ const theme = computed<Theme>(() => {
                             class="text-[10px] font-semibold tracking-[0.2em] uppercase"
                             :style="{ color: theme.muted }"
                         >
-                            Oscar’s
+                            Doner House
                         </p>
                         <h3 class="mt-2 text-[18px] font-semibold leading-snug tracking-tight">
                             {{ displaySubject }}
@@ -352,7 +352,7 @@ const theme = computed<Theme>(() => {
 
                 <div class="border-t border-zinc-100 px-4 py-3 text-center">
                     <p class="text-[10px] leading-relaxed text-zinc-400">
-                        Oscar’s · Limerick
+                        Doner House · Limerick
                         <br />
                         {{ t('Unsubscribe anytime') }}
                     </p>

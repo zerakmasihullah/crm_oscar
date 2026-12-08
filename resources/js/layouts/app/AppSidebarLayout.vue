@@ -24,7 +24,7 @@ const offlineEnabled = computed(() =>
     Boolean((page.props as { offlineEnabled?: boolean }).offlineEnabled),
 );
 const { dir } = useLocale();
-const appName = computed(() => (page.props.name as string) || 'Oscar');
+const appName = computed(() => (page.props.name as string) || 'Doner House');
 
 const toasterPosition = computed(() =>
     dir.value === 'rtl' ? 'top-left' : 'top-right',

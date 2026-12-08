@@ -248,7 +248,7 @@ class OscarAuthController extends Controller
             'attempts' => 0,
         ], now()->addMinutes(10));
 
-        $brandName = (string) config('app.name', 'Oscar');
+        $brandName = (string) config('app.name', 'Doner House');
         $frontend = (string) env('FRONTEND_URL', config('app.url', 'https://oscarlimerick.com'));
         $host = parse_url($frontend, PHP_URL_HOST) ?: 'oscarlimerick.com';
         $companyLine = $brandName.' | '.$host;

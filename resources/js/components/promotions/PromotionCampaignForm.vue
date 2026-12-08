@@ -48,7 +48,7 @@ const dragging = ref(false);
 const starters = [
     {
         label: t('Weekend deal'),
-        subject: 'Weekend special at Oscar’s',
+        subject: 'Weekend special at Doner House',
         content:
             '<p>Hungry this weekend? Enjoy our pizza & kebab specials — order online for collection or delivery in Limerick.</p><p><strong>Order now on oscarlimerick.com</strong></p>',
     },
